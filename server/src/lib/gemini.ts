@@ -1,0 +1,111 @@
+import { env } from '../config/env.js';
+import { formatBDT } from './seedData.js';
+
+export async function generateChatReply(params: {
+  message: string;
+  services: any[];
+  portfolio: any[];
+  team: any[];
+  settings: any;
+}) {
+  const { message, services, portfolio, team, settings } = params;
+  const q = message.toLowerCase();
+
+  let recommendedServices: any[] = [];
+  let quickActions = [
+    { label: 'View Services', target: '/services' },
+    { label: 'Contact Team', target: '/contact' },
+  ];
+
+  if (/(price|cost|budget|1000|bdt|taka|package|rate)/.test(q)) {
+    recommendedServices = services.slice(0, 3);
+  } else if (/(ecommerce|shop|store|sell|cart|product)/.test(q)) {
+    recommendedServices = services.filter((s) => ['ecommerce-store', 'fullstack-pro'].includes(s.slug || s.id));
+  } else if (/(ai|chatbot|bot|gemini)/.test(q)) {
+    recommendedServices = services.filter((s) => ['ai-chatbot-addon', 'fullstack-pro'].includes(s.slug || s.id));
+  } else if (/(portfolio|work|greenloop|studio|salon|project)/.test(q)) {
+    quickActions = [
+      { label: 'Explore Portfolio', target: '/portfolio' },
+      { label: 'Start a Project', target: '/contact' },
+    ];
+  }
+
+  // Use live Gemini API when GEMINI_API_KEY is configured in server environment
+  if (env.GEMINI_API_KEY) {
+    try {
+      const catalogSummary = services
+        .map((s) => `- ${s.title}: $${s.price} (${formatBDT(s.price)} BDT), delivery ${s.deliveryDays}`)
+        .join('\n');
+      const portfolioSummary = portfolio
+        .map((p) => `- ${p.title} (${p.category}): ${p.summary} | Live: ${p.liveUrl}`)
+        .join('\n');
+      const teamSummary = team.map((m) => `- ${m.name} (${m.role})`).join('\n');
+
+      const systemPrompt = [
+        'You are Musafir AI, the concise, warm, classy website advisor for Musafir Tech (full-stack web studio).',
+        `Contact Email: ${settings.contactEmail || 'musaafir.tech@gmail.com'} | WhatsApp: ${settings.whatsappNumber || '+880 1779-326282'}`,
+        'Payment policy: Cash on Delivery / Invoice ONLY (zero online card payment required). Prices shown in both USD and BDT (1 USD = ৳120).',
+        'Available Packages:\n' + catalogSummary,
+        'Real Shipped Projects:\n' + portfolioSummary,
+        'Team Members:\n' + teamSummary,
+        'Keep answers concise (max 120 words), persuasive, and guide users toward adding a package to their cart or contacting Musafir Tech.',
+      ].join('\n\n');
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`;
+      const geminiRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: message }] }],
+          generationConfig: { temperature: 0.65, maxOutputTokens: 320 },
+        }),
+      });
+
+      if (geminiRes.ok) {
+        const data: any = await geminiRes.json();
+        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (aiText) {
+          return {
+            reply: aiText.trim(),
+            recommendedServices,
+            quickActions,
+            poweredBy: 'gemini',
+          };
+        }
+      }
+    } catch (err: any) {
+      console.warn('Gemini fallback to local advisor:', err?.message);
+    }
+  }
+
+  // Graceful grounded local fallback when GEMINI_API_KEY is unset
+  let reply = '';
+  if (/(price|cost|budget|1000|bdt|taka|package|rate)/.test(q)) {
+    reply =
+      'Here are our fixed-price packages in **USD & BDT** (1 USD ≈ ৳120):\n\n' +
+      services
+        .slice(0, 4)
+        .map((s) => `• **${s.title}** — $${s.price} (${formatBDT(s.price)}) · ${s.deliveryDays}`)
+        .join('\n') +
+      '\n\nFor a **$1,000 (৳120,000) budget**, our **Complete Full-Stack Website ($950 / ৳114,000)** includes Next.js, Express, MongoDB, Better Auth RBAC Admin, COD/Invoice cart, email alerts, and Gemini AI chat.';
+  } else if (/(cod|cash|pay|payment|invoice|card)/.test(q)) {
+    reply =
+      'No online card payment is required today. We operate on **Cash on Delivery / Invoice Only** — add packages to your cart, submit your details, and settle in **BDT or USD** after reviewing your scope & invoice.';
+  } else if (/(portfolio|work|greenloop|studio|salon|project)/.test(q)) {
+    reply =
+      'Explore our **3 real shipped builds** on the **Portfolio** page:\n\n• **GreenLoop** — Smart Recycling (7 screens + GitHub client/server)\n• **StudioSpace** — Film & Sound Stage Booking (7 screens)\n• **SalonBook** — Salon & Spa Booking (2 screens)\n\nClick any card to inspect screenshots and live links.';
+  } else if (/(team|member|who|founder|contact|whatsapp|email)/.test(q)) {
+    reply =
+      `Reach **Musafir Tech** directly:\n\n• **Email:** ${settings.contactEmail || 'musaafir.tech@gmail.com'}\n• **WhatsApp:** ${settings.whatsappNumber || '+880 1779-326282'}\n\nVisit **About Us** to view our 4 builders and their personal portfolios.`;
+  } else {
+    recommendedServices = [services[1] || services[0]].filter(Boolean);
+    reply =
+      "Hello! I'm **Musafir AI**. Ask me about **USD & BDT pricing**, **Cash on Delivery / invoicing**, our **GreenLoop / StudioSpace / SalonBook** projects, or how to launch your website with **Musafir Tech**.";
+  }
+
+  return { reply, recommendedServices, quickActions, poweredBy: 'advisor' };
+}
