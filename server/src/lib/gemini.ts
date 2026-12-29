@@ -45,10 +45,11 @@ export async function generateChatReply(params: {
         'You are Musafir AI, the concise, warm, classy website advisor for Musafir Tech (full-stack web studio).',
         `Contact Email: ${settings.contactEmail || 'musaafir.tech@gmail.com'} | WhatsApp: ${settings.whatsappNumber || '+880 1779-326282'}`,
         'Payment policy: Cash on Delivery / Invoice ONLY (zero online card payment required). Prices shown in both USD and BDT (1 USD = ৳120).',
+        'Accounts & login: Customers do NOT need to create an account or log in to browse packages, use the cart, or send inquiries. Only Musafir Tech staff/admins sign in via the Admin Portal link in the footer (never reveal or guess passwords).',
         'Available Packages:\n' + catalogSummary,
         'Real Shipped Projects:\n' + portfolioSummary,
         'Team Members:\n' + teamSummary,
-        'Keep answers concise (max 120 words), persuasive, and guide users toward adding a package to their cart or contacting Musafir Tech.',
+        'Keep answers concise (max 120 words), accurate, helpful, and guide users toward adding a package to their cart or contacting Musafir Tech.',
       ].join('\n\n');
 
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`;
@@ -61,21 +62,30 @@ export async function generateChatReply(params: {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: 'user', parts: [{ text: message }] }],
-          generationConfig: { temperature: 0.65, maxOutputTokens: 320 },
+          generationConfig: { temperature: 0.65, maxOutputTokens: 512 },
         }),
+        signal: AbortSignal.timeout(15000),
       });
 
       if (geminiRes.ok) {
         const data: any = await geminiRes.json();
-        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parts: any[] = data?.candidates?.[0]?.content?.parts || [];
+        const aiText = parts
+          .filter((p) => !p?.thought && typeof p?.text === 'string')
+          .map((p) => p.text)
+          .join('')
+          .trim();
         if (aiText) {
           return {
-            reply: aiText.trim(),
+            reply: aiText,
             recommendedServices,
             quickActions,
             poweredBy: 'gemini',
           };
         }
+      } else {
+        const errText = await geminiRes.text().catch(() => '');
+        console.warn(`Gemini API error (${geminiRes.status}, model=${env.GEMINI_MODEL}):`, errText.slice(0, 300));
       }
     } catch (err: any) {
       console.warn('Gemini fallback to local advisor:', err?.message);

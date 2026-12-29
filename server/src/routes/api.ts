@@ -26,6 +26,7 @@ import { signJwt, verifyEnvAdminPassword, verifyScryptHash } from '../lib/auth.j
 import { requireAuth, requireRole, type AuthedRequest } from '../middleware/auth.js';
 import { dispatchOrderEmail } from '../lib/mailer.js';
 import { generateChatReply } from '../lib/gemini.js';
+import { isCloudinaryConfigured } from '../lib/cloudinary.js';
 
 const router = Router();
 
@@ -88,6 +89,7 @@ router.get('/health', (_req, res) => {
     stack: 'Express + TypeScript + MongoDB/Mongoose + Better Auth + JWT + RBAC',
     databaseConnected: isDbConnected(),
     geminiConfigured: Boolean(env.GEMINI_API_KEY),
+    cloudinaryConfigured: isCloudinaryConfigured(),
   });
 });
 

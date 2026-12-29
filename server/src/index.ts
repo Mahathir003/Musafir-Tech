@@ -4,6 +4,8 @@ import { toNodeHandler } from 'better-auth/node';
 import { env } from './config/env.js';
 import { connectDatabase } from './config/db.js';
 import { initBetterAuth } from './lib/auth.js';
+import { uploadImageToCloudinary, isCloudinaryConfigured } from './lib/cloudinary.js';
+import { requireAuth, requireRole } from './middleware/auth.js';
 import { seedIfEmpty } from './seed.js';
 import apiRouter from './routes/api.js';
 
@@ -27,6 +29,27 @@ async function bootstrap() {
     app.all('/api/better-auth/*', toNodeHandler(auth));
     if (mongooseReady) await seedIfEmpty();
   }
+
+  // RBAC-protected image upload endpoint (larger JSON limit strictly scoped here)
+  app.post(
+    '/api/admin/upload',
+    express.json({ limit: '15mb' }),
+    requireAuth,
+    requireRole('admin'),
+    async (req, res) => {
+      try {
+        if (!isCloudinaryConfigured()) {
+          return res.status(503).json({ error: 'Cloudinary is not configured on the server.' });
+        }
+        const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl : '';
+        const folder = typeof req.body?.folder === 'string' ? req.body.folder : 'misc';
+        const result = await uploadImageToCloudinary(dataUrl, folder);
+        return res.status(201).json({ ok: true, ...result });
+      } catch (err: any) {
+        return res.status(400).json({ error: err?.message || 'Image upload failed.' });
+      }
+    }
+  );
 
   app.use(express.json({ limit: '1mb' }));
 
