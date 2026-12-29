@@ -1,0 +1,60 @@
+import express from 'express';
+import cors from 'cors';
+import { toNodeHandler } from 'better-auth/node';
+import { env } from './config/env.js';
+import { connectDatabase } from './config/db.js';
+import { initBetterAuth } from './lib/auth.js';
+import { seedIfEmpty } from './seed.js';
+import apiRouter from './routes/api.js';
+
+async function bootstrap() {
+  const app = express();
+  app.set('trust proxy', 1);
+
+  app.use(
+    cors({
+      origin: [env.CLIENT_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+      credentials: true,
+    })
+  );
+
+  // Connect MongoDB (Mongoose + Better Auth native driver)
+  const { mongooseReady, db } = await connectDatabase();
+
+  if (db) {
+    const auth = initBetterAuth(db);
+    // Mount Better Auth endpoints at /api/better-auth/* (must precede express.json())
+    app.all('/api/better-auth/*', toNodeHandler(auth));
+    if (mongooseReady) await seedIfEmpty();
+  }
+
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'musafir-tech-api',
+      frontend: env.CLIENT_URL,
+      endpoints: {
+        health: '/api/health',
+        catalog: '/api/catalog',
+        chat: '/api/chat',
+        orders: '/api/orders',
+        auth: '/api/auth/login',
+        betterAuth: '/api/better-auth',
+        adminDashboard: '/api/admin/dashboard',
+      },
+    });
+  });
+
+  app.use('/api', apiRouter);
+
+  app.listen(env.PORT, '0.0.0.0', () => {
+    console.log(`Musafir Tech API running on http://localhost:${env.PORT}`);
+  });
+}
+
+bootstrap().catch((err) => {
+  console.error('Server boot failed:', err);
+  process.exit(1);
+});
