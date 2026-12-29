@@ -212,7 +212,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
+    const text = await res.text();
+    let data: any = {};
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      throw new Error(res.ok ? 'Unexpected server response.' : text || 'Submission failed.');
+    }
     if (!res.ok) throw new Error(data.error || 'Submission failed.');
     return data;
   }, []);
@@ -302,6 +308,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [token, showToast]
   );
 
+  const uploadImage = useCallback(
+    async (file: File, folder: 'portfolio' | 'team' | 'misc' = 'misc') => {
+      if (!file.type.startsWith('image/')) {
+        throw new Error('Please choose an image file.');
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error('Image must be 10 MB or smaller.');
+      }
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read file.'));
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        credentials: 'include',
+        body: JSON.stringify({ dataUrl, folder }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Image upload failed.');
+      }
+      return data.url as string;
+    },
+    [token]
+  );
+
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0);
   const cartTotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
   const isAdmin = user?.role === 'admin';
@@ -342,6 +377,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         updateOrderStatus,
         deleteOrder,
         saveSettings,
+        uploadImage,
         submitOrderOrInquiry,
         toast,
         showToast,

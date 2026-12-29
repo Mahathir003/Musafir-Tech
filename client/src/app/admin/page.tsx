@@ -28,6 +28,8 @@ import {
   ShieldCheck,
   Images,
   Link2,
+  Upload,
+  Loader2,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { formatBDT } from '@/lib/utils';
@@ -88,8 +90,30 @@ export default function AdminPage() {
     updateOrderStatus,
     deleteOrder,
     saveSettings,
+    uploadImage,
     showToast,
   } = useApp();
+
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+
+  const handleImageUpload = async (
+    file: File | undefined,
+    folder: 'portfolio' | 'team' | 'misc',
+    key: string,
+    onUrl: (url: string) => void
+  ) => {
+    if (!file) return;
+    setUploadingKey(key);
+    try {
+      const url = await uploadImage(file, folder);
+      onUrl(url);
+      showToast('Image uploaded to Cloudinary');
+    } catch (err: any) {
+      showToast(err?.message || 'Image upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState('');
@@ -886,7 +910,51 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="mb-1 block font-mono text-[11px] uppercase text-[#94A3B8]">Cover Image URL</label>
-                    <Input value={draft.imageUrl} onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })} placeholder="/images/project-..." />
+                    <div className="flex items-center gap-2">
+                      {draft.imageUrl && (
+                        <img
+                          src={draft.imageUrl}
+                          alt="Cover preview"
+                          className="h-11 w-16 shrink-0 rounded-lg border border-[#1E293B] bg-[#060B14] object-cover object-top"
+                        />
+                      )}
+                      <Input
+                        value={draft.imageUrl}
+                        onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })}
+                        placeholder="/images/project-... or upload"
+                      />
+                      <label className="shrink-0">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          disabled={uploadingKey === 'cover'}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            handleImageUpload(f, 'portfolio', 'cover', (url) =>
+                              setDraft((prev: any) => ({ ...prev, imageUrl: url }))
+                            );
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          disabled={uploadingKey === 'cover'}
+                          onClick={(e) => {
+                            const input = e.currentTarget.parentElement?.querySelector('input[type="file"]') as HTMLInputElement | null;
+                            input?.click();
+                          }}
+                        >
+                          {uploadingKey === 'cover' ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Upload className="h-4 w-4" />
+                          )}
+                          Upload
+                        </Button>
+                      </label>
+                    </div>
                   </div>
                   <div>
                     <label className="mb-1 block font-mono text-[11px] uppercase text-[#94A3B8]">Summary</label>
@@ -1021,16 +1089,54 @@ export default function AdminPage() {
                             )}
                           </div>
                           <div className="space-y-2">
-                            <Input
-                              value={g.url}
-                              placeholder="Image URL (e.g. /images/screen.png or https://...)"
-                              onChange={(e) => {
-                                const next = [...draft.gallery];
-                                next[i] = { ...next[i], url: e.target.value };
-                                setDraft({ ...draft, gallery: next });
-                              }}
-                              className="h-9 text-xs"
-                            />
+                            <div className="flex items-center gap-2">
+                              <Input
+                                value={g.url}
+                                placeholder="Image URL (e.g. /images/screen.png or upload)"
+                                onChange={(e) => {
+                                  const next = [...draft.gallery];
+                                  next[i] = { ...next[i], url: e.target.value };
+                                  setDraft({ ...draft, gallery: next });
+                                }}
+                                className="h-9 text-xs"
+                              />
+                              <label className="shrink-0">
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  disabled={uploadingKey === `gallery-${i}`}
+                                  onChange={(e) => {
+                                    const f = e.target.files?.[0];
+                                    e.target.value = '';
+                                    handleImageUpload(f, 'portfolio', `gallery-${i}`, (url) => {
+                                      setDraft((prev: any) => {
+                                        const next = [...prev.gallery];
+                                        next[i] = { ...next[i], url };
+                                        return { ...prev, gallery: next };
+                                      });
+                                    });
+                                  }}
+                                />
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="secondary"
+                                  disabled={uploadingKey === `gallery-${i}`}
+                                  onClick={(e) => {
+                                    const input = e.currentTarget.parentElement?.querySelector('input[type="file"]') as HTMLInputElement | null;
+                                    input?.click();
+                                  }}
+                                >
+                                  {uploadingKey === `gallery-${i}` ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Upload className="h-3.5 w-3.5" />
+                                  )}
+                                  Upload
+                                </Button>
+                              </label>
+                            </div>
                             <Input
                               value={g.title}
                               placeholder="Image Title (e.g. Operator Analytics Dashboard)"
@@ -1119,7 +1225,47 @@ export default function AdminPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block font-mono text-[11px] uppercase text-[#94A3B8]">Image URL</label>
-                      <Input value={draft.imageUrl} onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })} />
+                      <div className="flex items-center gap-2">
+                        {draft.imageUrl && (
+                          <img
+                            src={draft.imageUrl}
+                            alt="Member preview"
+                            className="h-11 w-11 shrink-0 rounded-lg border border-[#1E293B] bg-[#060B14] object-cover object-top"
+                          />
+                        )}
+                        <Input value={draft.imageUrl} onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })} placeholder="/images/team-... or upload" />
+                        <label className="shrink-0">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={uploadingKey === 'team'}
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              e.target.value = '';
+                              handleImageUpload(f, 'team', 'team', (url) =>
+                                setDraft((prev: any) => ({ ...prev, imageUrl: url }))
+                              );
+                            }}
+                          />
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={uploadingKey === 'team'}
+                            onClick={(e) => {
+                              const input = e.currentTarget.parentElement?.querySelector('input[type="file"]') as HTMLInputElement | null;
+                              input?.click();
+                            }}
+                          >
+                            {uploadingKey === 'team' ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Upload className="h-4 w-4" />
+                            )}
+                            Upload
+                          </Button>
+                        </label>
+                      </div>
                     </div>
                     <div>
                       <label className="mb-1 block font-mono text-[11px] uppercase text-[#94A3B8]">Skills (comma separated)</label>
