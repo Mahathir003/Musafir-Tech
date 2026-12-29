@@ -39,13 +39,19 @@ export async function dispatchOrderEmail(params: {
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(params.to)}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Origin: env.CLIENT_URL,
+          Referer: `${env.CLIENT_URL}/`,
+        },
         body: JSON.stringify({
           _subject: params.subject,
           _replyto: params.replyTo,
           _template: 'table',
           ...params.fields,
         }),
+        signal: AbortSignal.timeout(5000),
       });
       if (res.ok) return { deliveryMode: 'formsubmit', status: 'sent' };
     } catch (err: any) {
