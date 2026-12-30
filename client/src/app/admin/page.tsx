@@ -32,7 +32,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { formatBDT } from '@/lib/utils';
+import { formatBDT, getServicePriceRange } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, Input, Textarea, Select } from '@/components/ui/primitives';
 
@@ -171,6 +171,7 @@ export default function AdminPage() {
         title: '',
         category: 'Full-Stack',
         price: 500,
+        priceMax: 750,
         deliveryDays: '10 Days',
         summary: '',
         description: '',
@@ -267,6 +268,7 @@ export default function AdminPage() {
     const payload: any = { ...draft };
     if (editorCol === 'services') {
       payload.price = Number(payload.price) || 0;
+      payload.priceMax = Number(payload.priceMax) || 0;
       payload.features = (Array.isArray(payload.features) ? payload.features : String(payload.features || '').split('\n'))
         .map((s: string) => s.trim())
         .filter(Boolean);
@@ -309,7 +311,7 @@ export default function AdminPage() {
   if (!user || !isAdmin) {
     return (
       <div className="relative flex min-h-[88vh] items-center justify-center overflow-hidden px-6 pb-20 pt-28">
-        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[380px] w-[540px] -translate-x-1/2 rounded-full bg-[#FF5500]/14 blur-[120px]" />
+        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[380px] w-[540px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(4,178,143,0.18)_0%,rgba(76,187,17,0.1)_50%,transparent_75%)] blur-[120px]" />
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -319,8 +321,8 @@ export default function AdminPage() {
         >
           <Card className="border-[#2C3C55] p-8 shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
             <div className="text-center">
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-[#FF5500]/45 bg-[#060B14] p-2 shadow-[0_0_25px_rgba(255,85,0,0.28)]">
-                <img src="/images/logo-emblem.png" alt="Musafir Tech" className="h-full w-full object-contain" />
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-[#11B76F]/45 bg-[#060B14] p-2 shadow-[0_0_25px_rgba(17,183,111,0.3)]">
+                <img src="/images/logo-musafir.svg" alt="Musafir Tech" className="h-full w-full object-contain" />
               </div>
               <Badge variant="accent" className="mt-5">
                 <Lock className="h-3 w-3" /> Restricted Admin Portal
@@ -390,7 +392,7 @@ export default function AdminPage() {
             </form>
 
             <div className="mt-6 border-t border-[#1E293B] pt-4 text-center">
-              <Link href="/" className="font-mono text-xs text-[#94A3B8] hover:text-[#FF7733]">
+              <Link href="/" className="font-mono text-xs text-[#94A3B8] hover:text-[#2EDB8A]">
                 &larr; Return to public website
               </Link>
             </div>
@@ -446,12 +448,12 @@ export default function AdminPage() {
                   onClick={() => (item.key === 'settings' ? openSettingsTab() : setTab(item.key))}
                   className={`flex shrink-0 items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-all ${
                     active
-                      ? 'border-[#FF5500]/60 bg-[#FF5500]/15 text-white'
+                      ? 'border-[#11B76F]/60 bg-[#11B76F]/15 text-white'
                       : 'border-transparent bg-transparent text-[#94A3B8] hover:border-[#1E293B] hover:bg-[#0D1524] hover:text-white'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className={`h-4 w-4 ${active ? 'text-[#FF5500]' : ''}`} />
+                    <Icon className={`h-4 w-4 ${active ? 'text-[#2EDB8A]' : ''}`} />
                     {item.label}
                   </span>
                   {typeof item.count === 'number' && (
@@ -477,7 +479,7 @@ export default function AdminPage() {
                   </Card>
                   <Card className="p-5">
                     <span className="font-mono text-[11px] uppercase tracking-widest text-[#64748B]">Order Pipeline</span>
-                    <p className="mt-2 font-display text-3xl font-bold text-[#FF7733]">${pipelineTotal.toLocaleString()}</p>
+                    <p className="text-brand-gradient mt-2 font-display text-3xl font-bold">${pipelineTotal.toLocaleString()}</p>
                     <p className="mt-1 font-mono text-xs text-[#94A3B8]">{formatBDT(pipelineTotal)} BDT</p>
                   </Card>
                   <Card className="p-5">
@@ -527,7 +529,7 @@ export default function AdminPage() {
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-[#FF7733]">{o.orderCode || o.id}</span>
+                            <span className="font-mono text-xs font-bold text-[#2EDB8A]">{o.orderCode || o.id}</span>
                             <Badge variant="muted">{o.type}</Badge>
                             {o.total > 0 && (
                               <span className="font-mono text-xs text-emerald-300">
@@ -605,8 +607,9 @@ export default function AdminPage() {
                           <span className="font-mono text-xs text-[#64748B]">{s.deliveryDays}</span>
                         </div>
                         <h3 className="mt-3 font-display text-lg font-bold text-white">{s.title}</h3>
-                        <p className="mt-1 font-mono text-sm font-semibold text-[#FF7733]">
-                          ${s.price} <span className="text-xs text-[#94A3B8]">({formatBDT(s.price)})</span>
+                        <p className="mt-1 font-mono text-sm font-semibold text-[#2EDB8A]">
+                          {getServicePriceRange(s).usdRange}{' '}
+                          <span className="text-xs text-[#94A3B8]">BDT {getServicePriceRange(s).bdtRange}</span>
                         </p>
                         <p className="mt-2 line-clamp-2 text-xs text-[#94A3B8]">{s.summary}</p>
                       </div>
@@ -686,10 +689,10 @@ export default function AdminPage() {
                 <div className="grid gap-4 md:grid-cols-2">
                   {teamMembers.map((m: any) => (
                     <Card key={m.id} className="flex items-start gap-4 p-5">
-                      <img src={m.imageUrl || '/images/logo-emblem.png'} alt={m.name} className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+                      <img src={m.imageUrl || '/images/logo-musafir.svg'} alt={m.name} className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
                       <div className="min-w-0 flex-1">
                         <h3 className="font-display text-base font-bold text-white">{m.name}</h3>
-                        <p className="text-xs text-[#FF7733]">{m.role}</p>
+                        <p className="text-xs text-[#2EDB8A]">{m.role}</p>
                         <p className="mt-1 line-clamp-2 text-xs text-[#94A3B8]">{m.bio}</p>
                         <div className="mt-3 flex gap-2">
                           <Button size="sm" variant="secondary" onClick={() => openEdit('teamMembers', m)}>Edit</Button>
@@ -740,7 +743,7 @@ export default function AdminPage() {
                   {faqs.map((f: any) => (
                     <Card key={f.id} className="flex flex-wrap items-start justify-between gap-4 p-5">
                       <div className="max-w-2xl">
-                        <span className="font-mono text-[10px] uppercase tracking-widest text-[#FF7733]">{f.category}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-widest text-[#2EDB8A]">{f.category}</span>
                         <h3 className="mt-1 font-display text-base font-bold text-white">{f.question}</h3>
                         <p className="mt-1 text-xs text-[#94A3B8]">{f.answer}</p>
                       </div>
@@ -777,7 +780,7 @@ export default function AdminPage() {
                       <Input type="email" value={settingsDraft.contactEmail} onChange={(e) => setSettingsDraft({ ...settingsDraft, contactEmail: e.target.value })} />
                     </div>
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-widest text-[#FF7733]">Order Alert Recipient Email</label>
+                      <label className="mb-1.5 block font-mono text-[11px] uppercase tracking-widest text-[#2EDB8A]">Order Alert Recipient Email</label>
                       <Input type="email" value={settingsDraft.notificationEmail} onChange={(e) => setSettingsDraft({ ...settingsDraft, notificationEmail: e.target.value })} />
                     </div>
                   </div>
@@ -846,12 +849,18 @@ export default function AdminPage() {
                       <Input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} />
                     </div>
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-3">
                     <div>
                       <label className="mb-1 block font-mono text-[11px] uppercase text-[#94A3B8]">
-                        Price USD ({formatBDT(draft.price)} BDT)
+                        Min Price USD (BDT {formatBDT(draft.price)})
                       </label>
                       <Input type="number" required value={draft.price} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-mono text-[11px] uppercase text-[#94A3B8]">
+                        Max Price USD (BDT {formatBDT(draft.priceMax || getServicePriceRange(draft).max)})
+                      </label>
+                      <Input type="number" value={draft.priceMax ?? ''} placeholder={String(getServicePriceRange(draft).max)} onChange={(e) => setDraft({ ...draft, priceMax: Number(e.target.value) || 0 })} />
                     </div>
                     <div>
                       <label className="mb-1 block font-mono text-[11px] uppercase text-[#94A3B8]">Delivery Days</label>
@@ -983,7 +992,7 @@ export default function AdminPage() {
                     <div className="mb-3 flex items-center justify-between">
                       <div>
                         <strong className="flex items-center gap-2 font-display text-sm text-white">
-                          <Link2 className="h-4 w-4 text-[#FF5500]" /> Project Links ({draft.links.length}/5)
+                          <Link2 className="h-4 w-4 text-[#11B76F]" /> Project Links ({draft.links.length}/5)
                         </strong>
                         <span className="text-[11px] text-[#64748B]">Add 1 to 5 links (Live site, GitHub Client/Server, API, Docs).</span>
                       </div>
@@ -1060,7 +1069,7 @@ export default function AdminPage() {
                     <div className="mb-3 flex items-center justify-between">
                       <div>
                         <strong className="flex items-center gap-2 font-display text-sm text-white">
-                          <Images className="h-4 w-4 text-[#FF5500]" /> Gallery Screenshots ({draft.gallery.length})
+                          <Images className="h-4 w-4 text-[#11B76F]" /> Gallery Screenshots ({draft.gallery.length})
                         </strong>
                         <span className="text-[11px] text-[#64748B]">Add Image URL, Title, and Description for each modal slide.</span>
                       </div>

@@ -22,7 +22,7 @@ function renderBold(text: string) {
     .split(/(\*\*.*?\*\*)/g)
     .map((part, i) =>
       part.startsWith('**') && part.endsWith('**') ? (
-        <strong key={i} className="font-semibold text-white">
+        <strong key={i} className="font-semibold text-slate-900">
           {part.slice(2, -2)}
         </strong>
       ) : (
@@ -92,28 +92,28 @@ export function ChatConversation({ fullPage = false, onClose }: { fullPage?: boo
     <div
       className={
         fullPage
-          ? 'flex h-[620px] flex-col overflow-hidden rounded-3xl border border-[#1E293B] bg-[#0D1524] shadow-2xl'
-          : 'flex h-[min(560px,calc(100vh-130px))] w-[min(395px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[#2C3C55] bg-[#0D1524] shadow-[0_28px_80px_rgba(0,0,0,0.75)]'
+          ? 'flex h-[620px] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]'
+          : 'flex h-[min(560px,calc(100vh-130px))] w-[min(395px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_28px_80px_rgba(15,23,42,0.22)]'
       }
     >
-      <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#060B14] px-5 py-3.5">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="grid h-9 w-9 place-items-center rounded-xl border border-[#FF5500]/45 bg-[#0D1524] p-1">
-            <img src="/images/logo-emblem.png" alt="Musafir AI" className="h-full w-full object-contain" />
+          <div className="grid h-9 w-9 place-items-center rounded-xl border border-[#04B28F]/40 bg-white p-1 shadow-sm">
+            <img src="/images/logo-musafir.svg" alt="Musafir AI" className="h-full w-full object-contain" />
           </div>
           <div>
-            <strong className="block font-display text-sm text-white">Musafir AI Advisor</strong>
-            <span className="text-[11px] font-medium text-emerald-400">Online &bull; Gemini-Ready</span>
+            <strong className="block font-display text-sm text-slate-900">Musafir AI Advisor</strong>
+            <span className="text-[11px] font-medium text-[#038568]">Online &bull; Gemini-Ready</span>
           </div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg border border-[#1E293B] text-[#94A3B8] hover:border-[#FF5500] hover:text-white">
+          <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-[#04B28F] hover:text-slate-900">
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      <div className="flex-1 space-y-3.5 overflow-y-auto p-4">
+      <div className="flex-1 space-y-3.5 overflow-y-auto bg-white p-4">
         {messages.map((m, idx) => (
           <motion.div
             key={idx}
@@ -121,19 +121,19 @@ export function ChatConversation({ fullPage = false, onClose }: { fullPage?: boo
             animate={{ opacity: 1, y: 0 }}
             className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
               m.role === 'user'
-                ? 'ml-auto bg-[#FF5500] text-white'
-                : 'mr-auto border border-[#1E293B] bg-[#060B14] text-slate-200'
+                ? 'bg-brand-gradient ml-auto text-white shadow-md'
+                : 'mr-auto border border-slate-200 bg-slate-50 text-slate-700'
             }`}
           >
-            <div>{renderBold(m.text)}</div>
+            <div>{m.role === 'user' ? m.text : renderBold(m.text)}</div>
             {m.recommendedServices?.length > 0 && (
               <div className="mt-2.5 space-y-2">
                 {m.recommendedServices.map((svc: any) => (
-                  <div key={svc.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#2C3C55] bg-[#0D1524] p-2.5">
+                  <div key={svc.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
                     <div>
-                      <strong className="block text-xs text-white">{svc.title}</strong>
-                      <span className="font-mono text-[11px] text-[#FF7733]">
-                        ${svc.price} ({formatBDT(svc.price)})
+                      <strong className="block text-xs text-slate-900">{svc.title}</strong>
+                      <span className="font-mono text-[11px] font-semibold text-[#038568]">
+                        ${svc.price} &bull; BDT {formatBDT(svc.price)}
                       </span>
                     </div>
                     <Button size="sm" className="h-8 px-2.5 text-xs" onClick={() => addToCart(svc, true)}>
@@ -150,7 +150,7 @@ export function ChatConversation({ fullPage = false, onClose }: { fullPage?: boo
                     key={qi}
                     href={qa.target}
                     onClick={onClose}
-                    className="rounded-full border border-[#1E293B] bg-[#0D1524] px-3 py-1 text-[11px] text-[#94A3B8] transition hover:border-[#FF5500] hover:text-white"
+                    className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-600 transition hover:border-[#04B28F] hover:text-[#038568]"
                   >
                     {qa.label}
                   </Link>
@@ -159,16 +159,16 @@ export function ChatConversation({ fullPage = false, onClose }: { fullPage?: boo
             )}
           </motion.div>
         ))}
-        {loading && <div className="mr-auto rounded-2xl border border-[#1E293B] bg-[#060B14] px-4 py-2.5 text-xs text-[#64748B]">Thinking...</div>}
+        {loading && <div className="mr-auto rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">Thinking...</div>}
         <div ref={endRef} />
       </div>
 
-      <div className="flex flex-wrap gap-1.5 px-4 pb-2.5">
+      <div className="flex flex-wrap gap-1.5 border-t border-slate-100 bg-white px-4 py-2.5">
         {QUICK_PROMPTS.slice(0, fullPage ? 4 : 2).map((q) => (
           <button
             key={q}
             onClick={() => send(q)}
-            className="rounded-full border border-[#1E293B] bg-[#060B14] px-3 py-1 text-[11px] text-[#94A3B8] transition hover:border-[#FF5500] hover:text-white"
+            className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] text-slate-600 transition hover:border-[#04B28F] hover:text-[#038568]"
           >
             {q}
           </button>
@@ -180,7 +180,7 @@ export function ChatConversation({ fullPage = false, onClose }: { fullPage?: boo
           e.preventDefault();
           send();
         }}
-        className="flex gap-2 border-t border-[#1E293B] bg-[#060B14] p-3"
+        className="flex gap-2 border-t border-slate-200 bg-slate-50 p-3"
       >
         <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about pricing, packages, projects..." />
         <Button type="submit" size="icon" disabled={loading || !input.trim()} aria-label="Send">
@@ -219,7 +219,7 @@ export default function FloatingChatWidget() {
         transition={{ repeat: Infinity, duration: 3.6, ease: 'easeInOut' }}
         onClick={() => setChatOpen((p: boolean) => !p)}
         style={{ position: 'fixed' }}
-        className="btn-sheen fixed bottom-6 right-6 z-[161] inline-flex w-fit items-center gap-2.5 rounded-full bg-[#FF5500] px-5 py-3.5 font-display text-sm font-bold text-white shadow-[0_14px_38px_rgba(255,85,0,0.45)] hover:bg-[#FF7733]"
+        className="btn-sheen btn-brand-primary fixed bottom-6 right-6 z-[161] inline-flex w-fit items-center gap-2.5 rounded-full px-5 py-3.5 font-display text-sm font-bold text-white"
         aria-label="Toggle Musafir AI Chat"
       >
         {chatOpen ? <X className="h-4 w-4" /> : <MessageSquareCode className="h-4 w-4" />}

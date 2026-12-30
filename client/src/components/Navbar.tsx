@@ -39,22 +39,22 @@ export default function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-50 h-[78px] transition-all duration-300 ${
         scrolled
-          ? 'border-b border-white/10 bg-[#060B14]/92 shadow-[0_14px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl'
-          : 'border-b border-[#1E293B]/60 bg-[#060B14]/70 backdrop-blur-md'
+          ? 'border-b border-[var(--border)] bg-[var(--bg-header-scrolled)] shadow-[0_10px_32px_rgba(15,23,42,0.08)] [.theme-dark_&]:shadow-[0_14px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl'
+          : 'border-b border-[var(--border)]/70 bg-[var(--bg-header)] backdrop-blur-md'
       }`}
     >
       <div className="mx-auto flex h-full max-w-[1260px] items-center justify-between gap-4 px-6">
         <Link href="/" className="group flex items-center gap-3">
           <img
-            src="/images/logo-emblem.png"
+            src="/images/logo-musafir.svg"
             alt="Musafir Tech"
-            className="h-11 w-11 object-contain drop-shadow-[0_0_12px_rgba(255,85,0,0.5)] transition-transform duration-300 group-hover:scale-105"
+            className="h-11 w-11 object-contain drop-shadow-[0_0_12px_rgba(17,183,111,0.45)] transition-transform duration-300 group-hover:scale-105"
           />
           <span className="flex flex-col leading-none">
-            <span className="font-display text-lg font-bold tracking-wider text-white">
-              MUSAFIR <span className="text-[#FF5500]">TECH</span>
+            <span className="font-display text-lg font-bold tracking-wider text-[var(--ink)]">
+              MUSAFIR <span className="text-brand-gradient">TECH</span>
             </span>
-            <span className="mt-1 font-mono text-[10px] font-semibold tracking-[0.26em] text-[#FF7733]">
+            <span className="mt-1 font-mono text-[10px] font-semibold tracking-[0.26em] text-[var(--accent-text)]">
               SINCE 2026
             </span>
           </span>
@@ -68,7 +68,7 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  active ? 'text-white' : 'text-[#94A3B8] hover:text-white'
+                  active ? 'text-[var(--ink)] font-semibold' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 {item.label}
@@ -76,7 +76,7 @@ export default function Navbar() {
                   <motion.span
                     layoutId="nav-active-pill"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-[#FF5500] shadow-[0_0_10px_rgba(255,85,0,0.8)]"
+                    className="bg-brand-gradient-h absolute inset-x-3 -bottom-0.5 h-[2.5px] rounded-full shadow-[0_0_10px_rgba(17,183,111,0.6)]"
                   />
                 )}
               </Link>
@@ -87,19 +87,19 @@ export default function Navbar() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setCartOpen(true)}
-            className="flex h-10 items-center gap-2 rounded-xl border border-[#1E293B] bg-[#0D1524] px-3.5 text-sm font-semibold text-white transition-all hover:border-[#FF5500]"
+            className="flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--btn-secondary-bg)] px-3.5 text-sm font-semibold text-[var(--ink)] transition-all hover:border-[#04B28F]"
             aria-label={`Open cart with ${cartCount} items`}
           >
-            <ShoppingBag className="h-4 w-4 text-[#FF7733]" />
+            <ShoppingBag className="h-4 w-4 text-[var(--accent-icon)]" />
             <span className="hidden sm:inline">Cart</span>
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#FF5500] px-1.5 font-mono text-[11px] font-bold text-white">
+            <span className="bg-brand-gradient grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-mono text-[11px] font-bold text-white shadow-sm">
               {cartCount}
             </span>
           </button>
 
           <button
             onClick={() => setMobileOpen((p) => !p)}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-[#1E293B] bg-[#0D1524] text-white lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--border)] bg-[var(--btn-secondary-bg)] text-[var(--ink)] lg:hidden"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -114,7 +114,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22 }}
-            className="border-b border-[#1E293B] bg-[#0D1524]/98 px-6 pb-6 pt-3 shadow-2xl backdrop-blur-xl lg:hidden"
+            className="border-b border-[var(--border)] bg-[var(--bg)]/98 px-6 pb-6 pt-3 shadow-2xl backdrop-blur-xl lg:hidden"
           >
             <div className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
@@ -122,7 +122,9 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={`rounded-lg px-4 py-3 text-base font-medium transition-colors ${
-                    pathname === item.href ? 'bg-[#FF5500]/15 text-white' : 'text-[#94A3B8] hover:bg-white/5 hover:text-white'
+                    pathname === item.href
+                      ? 'bg-[var(--accent-soft-bg)] text-[var(--accent-text)] font-semibold'
+                      : 'text-[var(--ink-muted)] hover:bg-[var(--ghost-hover)] hover:text-[var(--ink)]'
                   }`}
                 >
                   {item.label}

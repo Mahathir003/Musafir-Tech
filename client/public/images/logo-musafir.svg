@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Musafir Tech Logo">
+  <defs>
+    <linearGradient id="musafirGrad" x1="18" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#04B28F" />
+      <stop offset="32%" stop-color="#11B76F" />
+      <stop offset="64%" stop-color="#2AB945" />
+      <stop offset="100%" stop-color="#4CBB11" />
+    </linearGradient>
+    <linearGradient id="musafirStroke" x1="18" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#04B28F" />
+      <stop offset="32%" stop-color="#11B76F" />
+      <stop offset="64%" stop-color="#2AB945" />
+      <stop offset="100%" stop-color="#4CBB11" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Globe Circuit Arc (from upper-left cap counter-clockwise to right cap) -->
+  <path
+    d="M 46.2 16.1 A 46 46 0 1 0 105.9 56.8"
+    stroke="url(#musafirStroke)"
+    stroke-width="4.8"
+    stroke-linecap="round"
+  />
+
+  <!-- 5 Parallel Diagonal Circuit Traces ending cleanly on the outer arc -->
+  <g stroke="url(#musafirStroke)" stroke-width="4.6" stroke-linecap="round">
+    <line x1="44.8" y1="32.7" x2="16.3" y2="74.4" />
+    <line x1="63.0" y1="29.1" x2="23.1" y2="87.4" />
+    <line x1="82.6" y1="26.0" x2="33.6" y2="97.6" />
+    <line x1="87.0" y1="45.9" x2="47.1" y2="104.2" />
+    <line x1="89.7" y1="64.7" x2="61.4" y2="106.0" />
+  </g>
+
+  <!-- 10 Solid Circuit Nodes matching the unified theme gradient -->
+  <g fill="url(#musafirGrad)">
+    <!-- Arc endpoints -->
+    <circle cx="46.2" cy="16.1" r="6.0" />
+    <circle cx="105.9" cy="56.8" r="6.0" />
+
+    <!-- Trace tip nodes -->
+    <circle cx="44.8" cy="32.7" r="5.9" />
+    <circle cx="63.0" cy="29.1" r="5.9" />
+    <circle cx="82.6" cy="26.0" r="5.9" />
+    <circle cx="87.0" cy="45.9" r="5.9" />
+    <circle cx="89.7" cy="64.7" r="5.9" />
+
+    <!-- Mid-trace relay nodes (exact colinear alignment) -->
+    <circle cx="38.5" cy="64.9" r="5.9" />
+    <circle cx="64.4" cy="52.6" r="5.9" />
+    <circle cx="62.5" cy="81.7" r="5.9" />
+  </g>
+</svg>

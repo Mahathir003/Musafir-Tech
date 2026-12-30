@@ -10,16 +10,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          'btn-sheen bg-[#FF5500] text-white shadow-[0_8px_28px_rgba(255,85,0,0.3)] hover:bg-[#FF7733] hover:shadow-[0_14px_36px_rgba(255,85,0,0.42)] hover:-translate-y-0.5',
+        default: 'btn-sheen btn-brand-primary hover:-translate-y-0.5',
         secondary:
-          'bg-[#0D1524] text-white border border-[#2C3C55] hover:border-[#FF5500]/60 hover:bg-[#142038] hover:-translate-y-0.5',
+          'bg-[var(--btn-secondary-bg)] text-[var(--ink)] border border-[var(--border-strong)] hover:border-[#04B28F]/60 hover:bg-[var(--btn-secondary-hover)] hover:-translate-y-0.5',
         outline:
-          'bg-transparent text-white border border-[#1E293B] hover:border-[#FF5500] hover:bg-[#FF5500]/10',
+          'bg-transparent text-[var(--ink)] border border-[var(--border)] hover:border-[#04B28F] hover:bg-[#04B28F]/10',
         ghost:
-          'bg-transparent text-[#94A3B8] hover:text-white hover:bg-white/5',
+          'bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--ghost-hover)]',
         destructive:
-          'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500 hover:text-white',
+          'bg-red-500/15 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white',
       },
       size: {
         default: 'h-11 px-5 py-2.5',

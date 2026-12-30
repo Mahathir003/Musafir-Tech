@@ -10,7 +10,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed left-0 right-0 top-0 z-[120] h-[2.5px] origin-left bg-gradient-to-r from-[#FF5500] via-[#FF7733] to-[#FF9B5A] shadow-[0_0_14px_rgba(255,85,0,0.75)]"
+      className="fixed left-0 right-0 top-0 z-[120] h-[3px] origin-left bg-brand-gradient-h shadow-[0_0_14px_rgba(17,183,111,0.65)]"
       aria-hidden="true"
     />
   );
@@ -83,11 +83,11 @@ export function CountUp({
 export function MarqueeStrip({ items }: { items: string[] }) {
   const doubled = [...items, ...items];
   return (
-    <div className="overflow-hidden border-y border-[#1E293B] bg-[#0D1524]/70 py-4 backdrop-blur-sm" aria-hidden="true">
+    <div className="overflow-hidden border-y border-[var(--border)] bg-[var(--bg-soft)] py-4 backdrop-blur-sm" aria-hidden="true">
       <div className="animate-marquee flex w-max items-center gap-10">
         {doubled.map((item, i) => (
-          <div key={i} className="flex items-center gap-4 whitespace-nowrap font-display text-xs font-bold uppercase tracking-[0.18em] text-slate-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF5500]" />
+          <div key={i} className="flex items-center gap-4 whitespace-nowrap font-display text-xs font-bold uppercase tracking-[0.18em] text-[var(--ink-2)]">
+            <span className="h-2 w-2 rounded-full bg-brand-gradient" />
             <span>{item}</span>
           </div>
         ))}

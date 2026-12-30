@@ -7,7 +7,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return (
     <div
       className={cn(
-        'rounded-2xl border border-[#1E293B] bg-[#0D1524]/90 backdrop-blur-md transition-all duration-300 hover:border-[#FF5500]/40 hover:shadow-[0_24px_60px_rgba(0,0,0,0.5)]',
+        'rounded-2xl border border-[var(--border)] bg-[var(--card)] backdrop-blur-md transition-all duration-300 hover:border-[#04B28F]/45 hover:shadow-[var(--card-hover-shadow)]',
         className
       )}
       {...props}
@@ -21,10 +21,10 @@ export function Badge({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & { variant?: 'default' | 'accent' | 'success' | 'muted' }) {
   const styles = {
-    default: 'bg-[#060B14] border-[#1E293B] text-[#94A3B8]',
-    accent: 'bg-[#FF5500]/15 border-[#FF5500]/40 text-[#FF7733]',
-    success: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300',
-    muted: 'bg-white/5 border-white/10 text-slate-300',
+    default: 'bg-[var(--badge-default-bg)] border-[var(--border)] text-[var(--badge-default-text)]',
+    accent: 'bg-[var(--accent-soft-bg)] border-[var(--accent-soft-border)] text-[var(--accent-text)]',
+    success: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-600 [.theme-dark_&]:text-emerald-300',
+    muted: 'bg-[var(--badge-muted-bg)] border-[var(--border)] text-[var(--badge-muted-text)]',
   };
   return (
     <span
@@ -43,7 +43,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'flex h-11 w-full rounded-xl border border-[#1E293B] bg-[#060B14] px-4 py-2 text-sm text-white placeholder:text-[#64748B] outline-none transition-all focus:border-[#FF5500] focus:ring-2 focus:ring-[#FF5500]/20',
+        'flex h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--input-bg)] px-4 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--input-placeholder)] outline-none transition-all focus:border-[#04B28F] focus:ring-2 focus:ring-[#04B28F]/20',
         className
       )}
       {...props}
@@ -57,7 +57,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        'flex min-h-[110px] w-full resize-y rounded-xl border border-[#1E293B] bg-[#060B14] px-4 py-3 text-sm text-white placeholder:text-[#64748B] outline-none transition-all focus:border-[#FF5500] focus:ring-2 focus:ring-[#FF5500]/20',
+        'flex min-h-[110px] w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--input-bg)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--input-placeholder)] outline-none transition-all focus:border-[#04B28F] focus:ring-2 focus:ring-[#04B28F]/20',
         className
       )}
       {...props}
@@ -71,7 +71,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'flex h-11 w-full rounded-xl border border-[#1E293B] bg-[#060B14] px-3.5 py-2 text-sm text-white outline-none transition-all focus:border-[#FF5500] focus:ring-2 focus:ring-[#FF5500]/20',
+        'flex h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--input-bg)] px-3.5 py-2 text-sm text-[var(--ink)] outline-none transition-all focus:border-[#04B28F] focus:ring-2 focus:ring-[#04B28F]/20',
         className
       )}
       {...props}

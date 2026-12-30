@@ -11,6 +11,36 @@ export function formatBDT(usd: number): string {
   return `৳${Math.round((Number(usd) || 0) * USD_TO_BDT).toLocaleString('en-US')}`;
 }
 
+export function formatUSD(usd: number): string {
+  return `$${Math.round(Number(usd) || 0).toLocaleString('en-US')}`;
+}
+
+/**
+ * Computes a clean Starting From min–max price range for service cards.
+ * Uses explicit `priceMax` when configured in CMS/seed, otherwise derives a neat rounded estimate.
+ */
+export function getServicePriceRange(svc: { price?: number; priceMax?: number }): {
+  min: number;
+  max: number;
+  usdRange: string;
+  bdtRange: string;
+} {
+  const min = Math.round(Number(svc?.price) || 0);
+  const explicitMax = Math.round(Number(svc?.priceMax) || 0);
+  let max = explicitMax;
+  if (!(max > min)) {
+    const step = min >= 500 ? 50 : 20;
+    const rounded = Math.ceil((min * 1.5) / step) * step;
+    max = rounded > min ? rounded : min + step;
+  }
+  return {
+    min,
+    max,
+    usdRange: `${formatUSD(min)} – ${formatUSD(max)}`,
+    bdtRange: `${formatBDT(min)} – ${formatBDT(max)}`,
+  };
+}
+
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {

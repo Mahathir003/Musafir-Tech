@@ -86,18 +86,18 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="relative overflow-hidden pb-24 pt-28 sm:pt-36">
-      <div className="pointer-events-none absolute -top-24 right-0 h-[440px] w-[520px] rounded-full bg-[#FF5500]/12 blur-[120px]" />
+    <div className="relative overflow-hidden bg-white pb-24 pt-28 sm:pt-36">
+      <div className="pointer-events-none absolute -top-24 right-0 h-[440px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(4,178,143,0.16)_0%,rgba(76,187,17,0.06)_50%,transparent_75%)] blur-[100px]" />
 
       <div className="relative mx-auto max-w-[1260px] px-6">
         <Reveal className="max-w-3xl">
           <Badge variant="accent">Start Your Build</Badge>
-          <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Let&apos;s Ship Your <span className="text-[#FF5500]">Next Website</span>
+          <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+            Let&apos;s Ship Your <span className="text-brand-gradient">Next Website</span>
           </h1>
-          <p className="mt-5 text-base leading-relaxed text-[#94A3B8] sm:text-lg">
+          <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">
             Tell us about your project, budget in USD or BDT, and timeline. Every inquiry triggers an instant email alert to{' '}
-            <span className="font-mono text-white">{settings.contactEmail}</span> and our team responds promptly.
+            <span className="font-mono font-semibold text-slate-900">{settings.contactEmail}</span> and our team responds promptly.
           </p>
         </Reveal>
 
@@ -105,15 +105,15 @@ export default function ContactPage() {
           {/* Left Info Column */}
           <div className="space-y-5">
             <Reveal delay={0.05}>
-              <Card className="p-6">
+              <Card className="p-6 shadow-[0_8px_28px_rgba(15,23,42,0.04)]">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#FF5500]/35 bg-[#FF5500]/10 text-[#FF5500]">
+                    <div className="bg-brand-gradient grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white shadow-sm">
                       <Mail className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="font-mono text-[11px] uppercase tracking-widest text-[#64748B]">Email Address</span>
-                      <p className="mt-1 break-all font-display text-base font-bold text-white">{settings.contactEmail}</p>
+                      <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">Email Address</span>
+                      <p className="mt-1 break-all font-display text-base font-bold text-slate-900">{settings.contactEmail}</p>
                     </div>
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export default function ContactPage() {
                     variant="secondary"
                     onClick={() => handleCopy('email', settings.contactEmail, 'Email')}
                   >
-                    {copiedKey === 'email' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedKey === 'email' ? <Check className="h-3.5 w-3.5 text-[#04B28F]" /> : <Copy className="h-3.5 w-3.5" />}
                     {copiedKey === 'email' ? 'Copied' : 'Copy Email'}
                   </Button>
                   <Button asChild size="sm" variant="ghost">
@@ -137,15 +137,15 @@ export default function ContactPage() {
             </Reveal>
 
             <Reveal delay={0.1}>
-              <Card className="p-6">
+              <Card className="p-6 shadow-[0_8px_28px_rgba(15,23,42,0.04)]">
                 <div className="flex items-start gap-3.5">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-400">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-[#038568]">
                     <MessageCircle className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-[#64748B]">WhatsApp / Phone</span>
-                    <p className="mt-1 font-display text-base font-bold text-white">{settings.whatsappNumber}</p>
-                    <p className="mt-0.5 text-xs text-[#94A3B8]">Local: 01779326282</p>
+                    <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">WhatsApp / Phone</span>
+                    <p className="mt-1 font-display text-base font-bold text-slate-900">{settings.whatsappNumber}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">Local: 01779326282</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -155,7 +155,7 @@ export default function ContactPage() {
                     variant="secondary"
                     onClick={() => handleCopy('wa', settings.whatsappNumber, 'WhatsApp number')}
                   >
-                    {copiedKey === 'wa' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedKey === 'wa' ? <Check className="h-3.5 w-3.5 text-[#04B28F]" /> : <Copy className="h-3.5 w-3.5" />}
                     {copiedKey === 'wa' ? 'Copied' : 'Copy Number'}
                   </Button>
                   <Button asChild size="sm">
@@ -164,34 +164,34 @@ export default function ContactPage() {
                     </a>
                   </Button>
                 </div>
-                <p className="mt-3 text-[11px] text-[#64748B]">
-                  If your browser blocks WhatsApp links, use <strong className="text-[#94A3B8]">Copy Number</strong> or{' '}
-                  <strong className="text-[#94A3B8]">Copy Full Message</strong> below.
+                <p className="mt-3 text-[11px] text-slate-500">
+                  If your browser blocks WhatsApp links, use <strong className="text-slate-700">Copy Number</strong> or{' '}
+                  <strong className="text-slate-700">Copy Full Message</strong> below.
                 </p>
               </Card>
             </Reveal>
 
             <Reveal delay={0.15}>
-              <Card className="space-y-4 p-6">
+              <Card className="space-y-4 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.04)]">
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#04B28F]" />
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-widest text-[#64748B]">Location</span>
-                    <span className="text-sm text-white">{settings.location}</span>
+                    <span className="block font-mono text-[11px] uppercase tracking-widest text-slate-500">Location</span>
+                    <span className="text-sm text-slate-900">{settings.location}</span>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#11B76F]" />
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-widest text-[#64748B]">Response SLA</span>
-                    <span className="text-sm text-white">{settings.responseTime}</span>
+                    <span className="block font-mono text-[11px] uppercase tracking-widest text-slate-500">Response SLA</span>
+                    <span className="text-sm text-slate-900">{settings.responseTime}</span>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2AB945]" />
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-widest text-[#64748B]">Payment Terms</span>
-                    <span className="text-sm text-white">Cash on Delivery / Invoice Only — No upfront card required</span>
+                    <span className="block font-mono text-[11px] uppercase tracking-widest text-slate-500">Payment Terms</span>
+                    <span className="text-sm text-slate-900">Invoice-based billing in USD or BDT</span>
                   </div>
                 </div>
               </Card>
@@ -200,21 +200,21 @@ export default function ContactPage() {
 
           {/* Right Form Column */}
           <Reveal delay={0.12}>
-            <Card className="p-6 sm:p-8">
+            <Card className="p-6 shadow-[0_14px_40px_rgba(15,23,42,0.06)] sm:p-8">
               {submittedOrder ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   className="py-8 text-center"
                 >
-                  <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
+                  <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-emerald-500/40 bg-emerald-500/12 text-[#04B28F]">
                     <CheckCircle2 className="h-8 w-8" />
                   </div>
-                  <h2 className="mt-5 font-display text-2xl font-bold text-white">Inquiry Received!</h2>
-                  <p className="mt-2 font-mono text-sm text-[#FF7733]">Ref: {submittedOrder.orderCode}</p>
-                  <p className="mx-auto mt-3 max-w-md text-sm text-[#94A3B8]">
-                    Thank you, <strong className="text-white">{submittedOrder.customerName}</strong>. Your inquiry has been logged and an email notification has been dispatched to{' '}
-                    <span className="text-white">{settings.contactEmail}</span>.
+                  <h2 className="mt-5 font-display text-2xl font-bold text-slate-900">Inquiry Received!</h2>
+                  <p className="mt-2 font-mono text-sm font-semibold text-[#038568]">Ref: {submittedOrder.orderCode}</p>
+                  <p className="mx-auto mt-3 max-w-md text-sm text-slate-600">
+                    Thank you, <strong className="text-slate-900">{submittedOrder.customerName}</strong>. Your inquiry has been logged and an email notification has been dispatched to{' '}
+                    <span className="font-medium text-slate-900">{settings.contactEmail}</span>.
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
                     <Button
@@ -247,19 +247,19 @@ export default function ContactPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-white">Send Project Inquiry</h2>
-                    <p className="mt-1 text-sm text-[#94A3B8]">Fill out the brief below and get a detailed USD &amp; BDT proposal.</p>
+                    <h2 className="font-display text-2xl font-bold text-slate-900">Send Project Inquiry</h2>
+                    <p className="mt-1 text-sm text-slate-600">Fill out the brief below and get a detailed USD &amp; BDT proposal.</p>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                         Full Name *
                       </label>
                       <Input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Your full name" />
                     </div>
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                         Email Address *
                       </label>
                       <Input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
@@ -268,13 +268,13 @@ export default function ContactPage() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                         Phone Number *
                       </label>
                       <Input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+880 1XXX-XXXXXX" />
                     </div>
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                         WhatsApp Number
                       </label>
                       <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Same as phone if blank" />
@@ -283,19 +283,19 @@ export default function ContactPage() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                         Business / Company
                       </label>
                       <Input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Optional" />
                     </div>
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                         Service Package
                       </label>
                       <Select value={serviceInterest} onChange={(e) => setServiceInterest(e.target.value)}>
                         {(services || []).map((svc: any) => (
                           <option key={svc.id} value={svc.title}>
-                            {svc.title} — ${svc.price} ({formatBDT(svc.price)})
+                            {svc.title} — Starting from ${svc.price} (BDT {formatBDT(svc.price)})
                           </option>
                         ))}
                         <option value="Custom Project Scope">Custom Project Scope</option>
@@ -304,7 +304,7 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                    <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                       Project Goals &amp; Details
                     </label>
                     <Textarea
@@ -316,7 +316,7 @@ export default function ContactPage() {
                   </div>
 
                   {error && (
-                    <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                    <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-700">
                       {error}
                     </div>
                   )}
@@ -330,14 +330,14 @@ export default function ContactPage() {
                       variant="secondary"
                       onClick={() => handleCopy('draft', fullSummaryText, 'Full message')}
                     >
-                      {copiedKey === 'draft' ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                      {copiedKey === 'draft' ? <Check className="h-4 w-4 text-[#04B28F]" /> : <Copy className="h-4 w-4" />}
                       Copy Full Message
                     </Button>
                   </div>
 
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-slate-500">
                     Prefer to pick services first?{' '}
-                    <Link href="/services" className="text-[#FF7733] hover:underline">
+                    <Link href="/services" className="font-medium text-[#038568] hover:underline">
                       Browse packages &amp; add to cart &rarr;
                     </Link>
                   </p>

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Musafir Tech — Full-Stack Websites Crafted to Impress & Sell',
   description:
     'Musafir Tech builds complete, ready-to-use full-stack websites with Next.js, Express, MongoDB, Better Auth RBAC, and Gemini AI. Transparent USD & BDT pricing.',
-  icons: { icon: '/images/logo-emblem.png' },
+  icons: { icon: '/images/logo-musafir.svg' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#060B14] text-white antialiased">
+      <body className="bg-white text-[#0F172A] antialiased">
         <AppShell>{children}</AppShell>
       </body>
     </html>

@@ -1,14 +1,90 @@
 @import "tailwindcss";
 
+:root {
+  --brand-start: #04B28F;
+  --brand-mid-1: #11B76F;
+  --brand-mid-2: #2AB945;
+  --brand-end: #4CBB11;
+  --brand-gradient: linear-gradient(135deg, #04B28F 0%, #11B76F 32%, #2AB945 64%, #4CBB11 100%);
+  --brand-gradient-v: linear-gradient(180deg, #04B28F 0%, #11B76F 30%, #2AB945 62%, #4CBB11 100%);
+  --brand-gradient-h: linear-gradient(90deg, #04B28F 0%, #11B76F 35%, #2AB945 68%, #4CBB11 100%);
+  --brand-gradient-hover: linear-gradient(135deg, #05C49D 0%, #14C77A 32%, #2FC94D 64%, #55CC15 100%);
+  --brand-glow: rgba(17, 183, 111, 0.34);
+  --brand-glow-strong: rgba(42, 185, 69, 0.44);
+
+  /* Base Customer View — White Theme */
+  --bg: #FFFFFF;
+  --bg-soft: #F8FAFC;
+  --bg-header: rgba(255, 255, 255, 0.9);
+  --bg-header-scrolled: rgba(255, 255, 255, 0.96);
+  --card: #FFFFFF;
+  --card-hover-shadow: 0 24px 60px rgba(4, 178, 143, 0.12), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-muted: #64748B;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --accent-text: #038568;
+  --accent-icon: #04B28F;
+  --accent-soft-bg: rgba(4, 178, 143, 0.09);
+  --accent-soft-border: rgba(4, 178, 143, 0.35);
+  --badge-default-bg: #F1F5F9;
+  --badge-default-text: #334155;
+  --badge-muted-bg: #F8FAFC;
+  --badge-muted-text: #475569;
+  --input-bg: #FFFFFF;
+  --input-placeholder: #94A3B8;
+  --btn-secondary-bg: #F8FAFC;
+  --btn-secondary-hover: #F1F5F9;
+  --ghost-hover: rgba(15, 23, 42, 0.05);
+  --scrollbar-track: #F1F5F9;
+  --scrollbar-thumb: #CBD5E1;
+  color-scheme: light;
+}
+
+.theme-dark {
+  /* Admin Portal — Dark Theme */
+  --bg: #060B14;
+  --bg-soft: #0D1524;
+  --bg-header: rgba(6, 11, 20, 0.78);
+  --bg-header-scrolled: rgba(6, 11, 20, 0.94);
+  --card: rgba(13, 21, 36, 0.92);
+  --card-hover-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+  --ink: #FFFFFF;
+  --ink-2: #E2E8F0;
+  --ink-muted: #94A3B8;
+  --border: #1E293B;
+  --border-strong: #2C3C55;
+  --accent-text: #2EDB8A;
+  --accent-icon: #11B76F;
+  --accent-soft-bg: rgba(17, 183, 111, 0.14);
+  --accent-soft-border: rgba(17, 183, 111, 0.42);
+  --badge-default-bg: #060B14;
+  --badge-default-text: #94A3B8;
+  --badge-muted-bg: rgba(255, 255, 255, 0.06);
+  --badge-muted-text: #CBD5E1;
+  --input-bg: #060B14;
+  --input-placeholder: #64748B;
+  --btn-secondary-bg: #0D1524;
+  --btn-secondary-hover: #142038;
+  --ghost-hover: rgba(255, 255, 255, 0.06);
+  --scrollbar-track: #060B14;
+  --scrollbar-thumb: #1E293B;
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-obsidian: #060B14;
   --color-surface: #0D1524;
   --color-surface-elevated: #121D30;
-  --color-accent: #FF5500;
-  --color-accent-hover: #FF7733;
-  --color-ink: #FFFFFF;
-  --color-ink-muted: #94A3B8;
-  --color-border-subtle: #1E293B;
+  --color-accent: #04B28F;
+  --color-accent-hover: #4CBB11;
+  --color-brand-start: #04B28F;
+  --color-brand-mid: #2AB945;
+  --color-brand-end: #4CBB11;
+  --color-ink: #0F172A;
+  --color-ink-muted: #64748B;
+  --color-border-subtle: #E2E8F0;
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -16,14 +92,14 @@
 
 @layer base {
   html {
-    background-color: #060B14;
-    color: #FFFFFF;
+    background-color: #FFFFFF;
+    color: #0F172A;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #060B14;
-    color: #FFFFFF;
+    background-color: #FFFFFF;
+    color: #0F172A;
     font-family: var(--font-sans);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -35,25 +111,56 @@
   }
 
   ::selection {
-    background-color: rgba(255, 85, 0, 0.35);
-    color: #FFFFFF;
+    background-color: rgba(4, 178, 143, 0.25);
+    color: inherit;
   }
 }
 
-/* Luxury Primary Button Specular Sweep */
+/* Brand Green Gradient Utilities */
 @layer components {
   .btn-sheen {
     position: relative;
     overflow: hidden;
   }
+
+  .bg-brand-gradient {
+    background-image: var(--brand-gradient);
+  }
+
+  .bg-brand-gradient-h {
+    background-image: var(--brand-gradient-h);
+  }
+
+  .bg-brand-gradient-v {
+    background-image: var(--brand-gradient-v);
+  }
+
+  .text-brand-gradient {
+    background-image: var(--brand-gradient-h);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn-brand-primary {
+    background-image: var(--brand-gradient);
+    color: #FFFFFF;
+    box-shadow: 0 8px 26px var(--brand-glow);
+  }
+
+  .btn-brand-primary:hover {
+    background-image: var(--brand-gradient-hover);
+    box-shadow: 0 14px 36px var(--brand-glow-strong);
+  }
 }
+
 .btn-sheen::before {
   content: "";
   position: absolute;
   inset: 0;
   left: -120%;
   width: 65%;
-  background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
   transform: skewX(-20deg);
   transition: left 620ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -80,12 +187,12 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #060B14;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
+  background: var(--scrollbar-thumb);
   border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF5500;
+  background: #04B28F;
 }

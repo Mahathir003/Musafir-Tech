@@ -37,18 +37,18 @@ export default function FaqPage() {
   }, [faqs, query, activeCategory]);
 
   return (
-    <div className="relative overflow-hidden pb-24 pt-28 sm:pt-36">
-      <div className="pointer-events-none absolute -top-20 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-[#FF5500]/10 blur-[120px]" />
+    <div className="relative overflow-hidden bg-white pb-24 pt-28 sm:pt-36">
+      <div className="pointer-events-none absolute -top-20 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(4,178,143,0.14)_0%,rgba(76,187,17,0.06)_50%,transparent_75%)] blur-[100px]" />
 
       <div className="relative mx-auto max-w-[980px] px-6">
         <Reveal className="text-center">
           <Badge variant="accent" className="mx-auto">
             Knowledge Base &amp; Answers
           </Badge>
-          <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Frequently Asked <span className="text-[#FF5500]">Questions</span>
+          <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+            Frequently Asked <span className="text-brand-gradient">Questions</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#94A3B8] sm:text-lg">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
             Clear answers about USD &amp; BDT pricing, Cash on Delivery invoicing, hosting, CMS editing, and how we launch your website.
           </p>
         </Reveal>
@@ -56,12 +56,12 @@ export default function FaqPage() {
         {/* Search & Filter */}
         <Reveal delay={0.08} className="mt-10 space-y-4">
           <div className="relative mx-auto max-w-xl">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search questions (e.g. BDT, invoice, hosting, admin)..."
-              className="h-12 pl-11"
+              className="h-12 pl-11 shadow-sm"
             />
           </div>
 
@@ -74,8 +74,8 @@ export default function FaqPage() {
                   onClick={() => setActiveCategory(cat)}
                   className={`relative rounded-full border px-4 py-1.5 font-mono text-xs font-semibold transition-all ${
                     active
-                      ? 'border-[#FF5500] bg-[#FF5500]/15 text-white shadow-[0_0_20px_rgba(255,85,0,0.25)]'
-                      : 'border-[#1E293B] bg-[#0D1524] text-[#94A3B8] hover:border-[#FF5500]/50 hover:text-white'
+                      ? 'bg-brand-gradient border-transparent text-white shadow-[0_6px_20px_rgba(17,183,111,0.28)]'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-[#04B28F]/50 hover:text-slate-900'
                   }`}
                 >
                   {cat}
@@ -89,7 +89,7 @@ export default function FaqPage() {
         <div className="mt-10 space-y-3">
           {filtered.length === 0 ? (
             <Card className="p-10 text-center">
-              <p className="text-sm text-[#94A3B8]">No matching questions found. Try another keyword or ask Musafir AI directly.</p>
+              <p className="text-sm text-slate-600">No matching questions found. Try another keyword or ask Musafir AI directly.</p>
               <Button className="mt-5" onClick={() => setChatOpen(true)}>
                 <MessageSquareCode className="h-4 w-4" /> Ask Musafir AI
               </Button>
@@ -102,8 +102,8 @@ export default function FaqPage() {
                   <div
                     className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
                       isOpen
-                        ? 'border-[#FF5500]/60 bg-[#0D1524] shadow-[0_18px_45px_rgba(255,85,0,0.1)]'
-                        : 'border-[#1E293B] bg-[#0D1524]/80 hover:border-[#2C3C55]'
+                        ? 'border-[#04B28F]/60 bg-white shadow-[0_16px_42px_rgba(4,178,143,0.1)]'
+                        : 'border-slate-200 bg-white hover:border-[#04B28F]/40'
                     }`}
                   >
                     <button
@@ -113,10 +113,10 @@ export default function FaqPage() {
                       aria-expanded={isOpen}
                     >
                       <div className="min-w-0">
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FF7733]">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#038568]">
                           {faq.category}
                         </span>
-                        <h3 className="mt-1 font-display text-base font-bold text-white sm:text-lg">
+                        <h3 className="mt-1 font-display text-base font-bold text-slate-900 sm:text-lg">
                           {faq.question}
                         </h3>
                       </div>
@@ -125,8 +125,8 @@ export default function FaqPage() {
                         transition={{ duration: 0.22 }}
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border transition-colors ${
                           isOpen
-                            ? 'border-[#FF5500] bg-[#FF5500] text-white'
-                            : 'border-[#1E293B] bg-[#060B14] text-[#94A3B8]'
+                            ? 'bg-brand-gradient border-transparent text-white shadow-sm'
+                            : 'border-slate-200 bg-slate-50 text-slate-500'
                         }`}
                       >
                         <ChevronDown className="h-4 w-4" />
@@ -141,7 +141,7 @@ export default function FaqPage() {
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
                         >
-                          <div className="border-t border-[#1E293B]/80 px-6 pb-6 pt-4 text-sm leading-relaxed text-[#94A3B8] sm:text-base">
+                          <div className="border-t border-slate-100 px-6 pb-6 pt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
                             {faq.answer}
                           </div>
                         </motion.div>
@@ -156,16 +156,16 @@ export default function FaqPage() {
 
         {/* Bottom Help Card */}
         <Reveal delay={0.12} className="mt-14">
-          <Card className="flex flex-col items-start justify-between gap-6 border-[#FF5500]/30 bg-gradient-to-br from-[#0D1524] via-[#0D1524] to-[#FF5500]/10 p-8 sm:flex-row sm:items-center">
+          <Card className="flex flex-col items-start justify-between gap-6 border-[#04B28F]/30 bg-gradient-to-br from-[#04B28F]/[0.07] via-white to-[#4CBB11]/[0.09] p-8 sm:flex-row sm:items-center">
             <div>
-              <h2 className="font-display text-2xl font-bold text-white">Still have a question?</h2>
-              <p className="mt-2 max-w-lg text-sm text-[#94A3B8]">
+              <h2 className="font-display text-2xl font-bold text-slate-900">Still have a question?</h2>
+              <p className="mt-2 max-w-lg text-sm text-slate-600">
                 Chat with our 24/7 Gemini-ready AI advisor for instant estimates, or send a direct inquiry to our engineering team.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button variant="secondary" onClick={() => setChatOpen(true)}>
-                <MessageSquareCode className="h-4 w-4" /> Ask AI
+                <MessageSquareCode className="h-4 w-4 text-[#04B28F]" /> Ask AI
               </Button>
               <Button asChild>
                 <Link href="/contact">
