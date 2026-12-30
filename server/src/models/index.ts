@@ -6,6 +6,7 @@ const ServiceSchema = new Schema(
     title: { type: String, required: true, maxlength: 100 },
     category: { type: String, required: true, maxlength: 60 },
     price: { type: Number, required: true, min: 0 },
+    priceMax: { type: Number, default: 0, min: 0 },
     deliveryDays: { type: String, default: '7–14 Days', maxlength: 40 },
     summary: { type: String, required: true, maxlength: 350 },
     description: { type: String, default: '', maxlength: 1500 },
