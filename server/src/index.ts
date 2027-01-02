@@ -72,6 +72,17 @@ async function bootstrap() {
 
   app.use('/api', apiRouter);
 
+  // Global JSON error handler (prevents HTML error pages on invalid JSON or async errors)
+  app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const status = Number(err?.status || err?.statusCode || 500);
+    const message =
+      err?.type === 'entity.parse.failed'
+        ? 'Invalid JSON request body.'
+        : err?.message || 'Internal server error.';
+    if (status >= 500) console.error('API Error:', err);
+    return res.status(status).json({ error: message });
+  });
+
   app.listen(env.PORT, '0.0.0.0', () => {
     console.log(`Musafir Tech API running on http://localhost:${env.PORT}`);
   });

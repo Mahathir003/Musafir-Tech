@@ -20,9 +20,9 @@ export async function generateChatReply(params: {
   if (/(price|cost|budget|1000|bdt|taka|package|rate)/.test(q)) {
     recommendedServices = services.slice(0, 3);
   } else if (/(ecommerce|shop|store|sell|cart|product)/.test(q)) {
-    recommendedServices = services.filter((s) => ['ecommerce-store', 'fullstack-pro'].includes(s.slug || s.id));
+    recommendedServices = services.filter((s) => ['business-website', 'custom-website'].includes(s.slug || s.id));
   } else if (/(ai|chatbot|bot|gemini)/.test(q)) {
-    recommendedServices = services.filter((s) => ['ai-chatbot-addon', 'fullstack-pro'].includes(s.slug || s.id));
+    recommendedServices = services.filter((s) => ['custom-website', 'business-website'].includes(s.slug || s.id));
   } else if (/(portfolio|work|greenloop|studio|salon|project)/.test(q)) {
     quickActions = [
       { label: 'Explore Portfolio', target: '/portfolio' },
@@ -34,7 +34,15 @@ export async function generateChatReply(params: {
   if (env.GEMINI_API_KEY) {
     try {
       const catalogSummary = services
-        .map((s) => `- ${s.title}: $${s.price} (${formatBDT(s.price)} BDT), delivery ${s.deliveryDays}`)
+        .map((s) => {
+          if (s.customQuote || (!s.price && !s.priceMax)) {
+            return `- ${s.title} (${s.category}): Custom Quotation — ${s.summary}`;
+          }
+          const max = s.priceMax && s.priceMax > s.price ? s.priceMax : s.price;
+          const usdText = max > s.price ? `$${s.price}–$${max}` : `$${s.price}`;
+          const bdtText = max > s.price ? `${formatBDT(s.price)}–${formatBDT(max)}` : formatBDT(s.price);
+          return `- ${s.title} (${s.category}): Starting at ${usdText} (≈ ${bdtText} BDT), delivery ${s.deliveryDays}`;
+        })
         .join('\n');
       const portfolioSummary = portfolio
         .map((p) => `- ${p.title} (${p.category}): ${p.summary} | Live: ${p.liveUrl}`)
@@ -96,12 +104,16 @@ export async function generateChatReply(params: {
   let reply = '';
   if (/(price|cost|budget|1000|bdt|taka|package|rate)/.test(q)) {
     reply =
-      'Here are our fixed-price packages in **USD & BDT** (1 USD ≈ ৳120):\n\n' +
+      'Here are our 3 website packages (USD primary, BDT ≈ 1 USD = ৳120):\n\n' +
       services
-        .slice(0, 4)
-        .map((s) => `• **${s.title}** — $${s.price} (${formatBDT(s.price)}) · ${s.deliveryDays}`)
-        .join('\n') +
-      '\n\nFor a **$1,000 (৳120,000) budget**, our **Complete Full-Stack Website ($950 / ৳114,000)** includes Next.js, Express, MongoDB, Better Auth RBAC Admin, COD/Invoice cart, email alerts, and Gemini AI chat.';
+        .map((s) => {
+          if (s.customQuote || (!s.price && !s.priceMax)) return `• **${s.title}** — Custom Quotation`;
+          const max = s.priceMax && s.priceMax > s.price ? s.priceMax : s.price;
+          const usdText = max > s.price ? `$${s.price}–$${max}` : `$${s.price}`;
+          const bdtText = max > s.price ? `${formatBDT(s.price)}–${formatBDT(max)}` : formatBDT(s.price);
+          return `• **${s.title}** — Starting at ${usdText} (≈ ${bdtText}) · ${s.deliveryDays}`;
+        })
+        .join('\n');
   } else if (/(cod|cash|pay|payment|invoice|card)/.test(q)) {
     reply =
       'No online card payment is required today. We operate on **Cash on Delivery / Invoice Only** — add packages to your cart, submit your details, and settle in **BDT or USD** after reviewing your scope & invoice.';

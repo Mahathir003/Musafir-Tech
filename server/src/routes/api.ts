@@ -30,6 +30,12 @@ import { isCloudinaryConfigured } from '../lib/cloudinary.js';
 
 const router = Router();
 
+const asyncHandler =
+  (fn: (req: any, res: any, next: any) => Promise<any>) =>
+  (req: any, res: any, next: any) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+
 function cleanText(val: unknown, maxLen = 200, singleLine = false): string {
   if (typeof val !== 'string') return '';
   const s = singleLine ? val.replace(/[\r\n]+/g, ' ') : val;
@@ -94,13 +100,13 @@ router.get('/health', (_req, res) => {
 });
 
 // Public catalog
-router.get('/catalog', async (_req, res) => {
+router.get('/catalog', asyncHandler(async (_req, res) => {
   const catalog = await getLiveCatalog();
   res.json(catalog);
-});
+}));
 
 // Gemini AI Chatbot
-router.post('/chat', async (req, res) => {
+router.post('/chat', asyncHandler(async (req, res) => {
   const message = cleanText(req.body?.message, 800);
   if (!message) return res.status(400).json({ error: 'Message is required.' });
   const catalog = await getLiveCatalog();
@@ -112,10 +118,10 @@ router.post('/chat', async (req, res) => {
     settings: catalog.settings,
   });
   return res.json(result);
-});
+}));
 
 // Public order / inquiry submission (COD / Invoice only)
-router.post('/orders', async (req, res) => {
+router.post('/orders', asyncHandler(async (req, res) => {
   const body = req.body || {};
   const type = body.type === 'inquiry' ? 'inquiry' : 'order';
   const customerName = cleanText(body.customerName, 120, true);
@@ -141,6 +147,9 @@ router.post('/orders', async (req, res) => {
     if (!item || typeof item !== 'object') return res.status(400).json({ error: 'Invalid cart item.' });
     const svc: any = priceMap.get(String(item.id || ''));
     if (!svc) return res.status(400).json({ error: 'Unknown service selected.' });
+    if (svc.customQuote || Number(svc.price) <= 0) {
+      return res.status(400).json({ error: `${svc.title} requires a custom quotation via the Contact page.` });
+    }
     const qty = Math.floor(Number(item.quantity) || 1);
     if (qty < 1 || qty > 20) return res.status(400).json({ error: 'Invalid item quantity.' });
     items.push({ id: svc.id, title: svc.title, price: Number(svc.price), quantity: qty, deliveryDays: svc.deliveryDays });
@@ -226,12 +235,12 @@ router.post('/orders', async (req, res) => {
   }
 
   return res.status(201).json({ ok: true, order: orderData, emailNotification: { subject, status: 'received' } });
-});
+}));
 
 // ============================================================================
 // AUTHENTICATION (Email + Password → Signed JWT + Role-Based Access Control)
 // ============================================================================
-router.post('/auth/login', async (req, res) => {
+router.post('/auth/login', asyncHandler(async (req, res) => {
   const email = cleanText(req.body?.email, 160, true).toLowerCase();
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
   if (!email || !password) return res.status(400).json({ error: 'Email and password are required.' });
@@ -276,7 +285,7 @@ router.post('/auth/login', async (req, res) => {
   }
 
   return res.status(401).json({ error: 'Invalid email or password.' });
-});
+}));
 
 router.get('/auth/me', requireAuth, (req: AuthedRequest, res) => {
   res.json({ ok: true, user: req.user });
@@ -298,23 +307,23 @@ const CMS_MODELS: Record<string, any> = {
   faqs: FaqModel,
 };
 
-router.get('/admin/dashboard', requireAuth, requireRole('admin'), async (_req, res) => {
+router.get('/admin/dashboard', requireAuth, requireRole('admin'), asyncHandler(async (_req, res) => {
   if (!isDbConnected()) {
     return res.json({ orders: [], emailLogs: [], notificationEmail: env.ADMIN_EMAIL });
   }
   const [orders, emailLogs, settings] = await Promise.all([
-    OrderModel.find().sort({ createdAt: -1 }).lean(),
+    OrderModel.find({ orderCode: { $exists: true, $nin: [null, ''] } }).sort({ createdAt: -1 }).lean(),
     EmailLogModel.find().sort({ createdAt: -1 }).lean(),
     SettingsModel.findOne({ key: 'main' }).lean(),
   ]);
   return res.json({
-    orders: orders.map((o: any) => ({ ...o, id: o.orderCode })),
+    orders: orders.map((o: any) => ({ ...o, id: o.orderCode || String(o._id) })),
     emailLogs: emailLogs.map((l: any) => ({ ...l, id: String(l._id) })),
     notificationEmail: (settings as any)?.notificationEmail || env.ADMIN_EMAIL,
   });
-});
+}));
 
-router.patch('/admin/orders/:code', requireAuth, requireRole('admin'), async (req, res) => {
+router.patch('/admin/orders/:code', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   const status = cleanText(req.body?.status, 40, true);
   if (!['New', 'Contacted', 'In Progress', 'Completed', 'Archived'].includes(status)) {
     return res.status(400).json({ error: 'Invalid order status.' });
@@ -322,15 +331,15 @@ router.patch('/admin/orders/:code', requireAuth, requireRole('admin'), async (re
   if (!isDbConnected()) return res.json({ ok: true });
   await OrderModel.findOneAndUpdate({ orderCode: req.params.code }, { status });
   return res.json({ ok: true });
-});
+}));
 
-router.delete('/admin/orders/:code', requireAuth, requireRole('admin'), async (req, res) => {
+router.delete('/admin/orders/:code', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   if (!isDbConnected()) return res.json({ ok: true });
   await OrderModel.findOneAndDelete({ orderCode: req.params.code });
   return res.json({ ok: true });
-});
+}));
 
-router.put('/admin/cms/:col/:slug', requireAuth, requireRole('admin'), async (req, res) => {
+router.put('/admin/cms/:col/:slug', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   const col = String(req.params.col || '');
   const slug = String(req.params.slug || '');
   const Model = CMS_MODELS[col];
@@ -347,9 +356,9 @@ router.put('/admin/cms/:col/:slug', requireAuth, requireRole('admin'), async (re
   }
   await Model.findOneAndUpdate({ slug }, payload, { upsert: true, new: true });
   return res.json({ ok: true });
-});
+}));
 
-router.delete('/admin/cms/:col/:slug', requireAuth, requireRole('admin'), async (req, res) => {
+router.delete('/admin/cms/:col/:slug', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   const col = String(req.params.col || '');
   const slug = String(req.params.slug || '');
   const Model = CMS_MODELS[col];
@@ -357,9 +366,9 @@ router.delete('/admin/cms/:col/:slug', requireAuth, requireRole('admin'), async 
   if (!isDbConnected()) return res.json({ ok: true });
   await Model.findOneAndDelete({ slug });
   return res.json({ ok: true });
-});
+}));
 
-router.put('/admin/settings', requireAuth, requireRole('admin'), async (req, res) => {
+router.put('/admin/settings', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   if (!isDbConnected()) return res.json({ ok: true });
   const b = req.body || {};
   await SettingsModel.findOneAndUpdate(
@@ -376,6 +385,6 @@ router.put('/admin/settings', requireAuth, requireRole('admin'), async (req, res
     { upsert: true }
   );
   return res.json({ ok: true });
-});
+}));
 
 export default router;
