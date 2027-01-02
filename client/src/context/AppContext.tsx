@@ -225,85 +225,131 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const saveCmsDoc = useCallback(
     async (col: string, slug: string, data: any) => {
-      const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
-      await fetch(`/api/admin/cms/${col}/${encodeURIComponent(slug)}`, {
-        method: 'PUT',
-        headers,
-        credentials: 'include',
-        body: JSON.stringify(data),
-      }).catch(() => {});
-
-      const patch = (setter: any) =>
-        setter((prev: any[]) =>
-          prev.some((x) => x.id === slug) ? prev.map((x) => (x.id === slug ? { ...data, id: slug, slug } : x)) : [...prev, { ...data, id: slug, slug }]
-        );
-      if (col === 'services') patch(setServices);
-      if (col === 'portfolio') patch(setPortfolio);
-      if (col === 'teamMembers') patch(setTeamMembers);
-      if (col === 'clients') patch(setClients);
-      if (col === 'faqs') patch(setFaqs);
-      showToast('Changes saved');
+      try {
+        const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+        const res = await fetch(`/api/admin/cms/${col}/${encodeURIComponent(slug)}`, {
+          method: 'PUT',
+          headers,
+          credentials: 'include',
+          body: JSON.stringify(data),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(body.error || 'Failed to save changes');
+          return;
+        }
+        const patch = (setter: any) =>
+          setter((prev: any[]) =>
+            prev.some((x) => x.id === slug)
+              ? prev.map((x) => (x.id === slug ? { ...data, id: slug, slug } : x))
+              : [...prev, { ...data, id: slug, slug }]
+          );
+        if (col === 'services') patch(setServices);
+        if (col === 'portfolio') patch(setPortfolio);
+        if (col === 'teamMembers') patch(setTeamMembers);
+        if (col === 'clients') patch(setClients);
+        if (col === 'faqs') patch(setFaqs);
+        showToast('Changes saved');
+      } catch {
+        showToast('Network error while saving');
+      }
     },
     [token, showToast]
   );
 
   const deleteCmsDoc = useCallback(
     async (col: string, slug: string) => {
-      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
-      await fetch(`/api/admin/cms/${col}/${encodeURIComponent(slug)}`, {
-        method: 'DELETE',
-        headers,
-        credentials: 'include',
-      }).catch(() => {});
-      const drop = (setter: any) => setter((prev: any[]) => prev.filter((x) => x.id !== slug));
-      if (col === 'services') drop(setServices);
-      if (col === 'portfolio') drop(setPortfolio);
-      if (col === 'teamMembers') drop(setTeamMembers);
-      if (col === 'clients') drop(setClients);
-      if (col === 'faqs') drop(setFaqs);
-      showToast('Entry deleted');
+      try {
+        const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+        const res = await fetch(`/api/admin/cms/${col}/${encodeURIComponent(slug)}`, {
+          method: 'DELETE',
+          headers,
+          credentials: 'include',
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(body.error || 'Failed to delete entry');
+          return;
+        }
+        const drop = (setter: any) => setter((prev: any[]) => prev.filter((x) => x.id !== slug));
+        if (col === 'services') drop(setServices);
+        if (col === 'portfolio') drop(setPortfolio);
+        if (col === 'teamMembers') drop(setTeamMembers);
+        if (col === 'clients') drop(setClients);
+        if (col === 'faqs') drop(setFaqs);
+        showToast('Entry deleted');
+      } catch {
+        showToast('Network error while deleting');
+      }
     },
     [token, showToast]
   );
 
   const updateOrderStatus = useCallback(
     async (code: string, status: string) => {
-      await fetch(`/api/admin/orders/${encodeURIComponent(code)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        credentials: 'include',
-        body: JSON.stringify({ status }),
-      }).catch(() => {});
-      setOrders((prev) => prev.map((o) => (o.id === code ? { ...o, status } : o)));
-      showToast(`Order marked ${status}`);
+      try {
+        const res = await fetch(`/api/admin/orders/${encodeURIComponent(code)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          credentials: 'include',
+          body: JSON.stringify({ status }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(body.error || 'Failed to update order status');
+          return;
+        }
+        setOrders((prev) => prev.map((o) => (o.id === code ? { ...o, status } : o)));
+        showToast(`Order marked ${status}`);
+      } catch {
+        showToast('Network error while updating order');
+      }
     },
     [token, showToast]
   );
 
   const deleteOrder = useCallback(
     async (code: string) => {
-      await fetch(`/api/admin/orders/${encodeURIComponent(code)}`, {
-        method: 'DELETE',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        credentials: 'include',
-      }).catch(() => {});
-      setOrders((prev) => prev.filter((o) => o.id !== code));
-      showToast('Order removed');
+      try {
+        const res = await fetch(`/api/admin/orders/${encodeURIComponent(code)}`, {
+          method: 'DELETE',
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          credentials: 'include',
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(body.error || 'Failed to delete order');
+          return;
+        }
+        setOrders((prev) => prev.filter((o) => o.id !== code));
+        showToast('Order removed');
+      } catch {
+        showToast('Network error while deleting order');
+      }
     },
     [token, showToast]
   );
 
   const saveSettings = useCallback(
     async (publicSettings: any, notifEmail: string) => {
-      await fetch('/api/admin/settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        credentials: 'include',
-        body: JSON.stringify({ ...publicSettings, notificationEmail: notifEmail }),
-      }).catch(() => {});
-      setSettings((prev: any) => ({ ...prev, ...publicSettings }));
-      setNotificationEmail(notifEmail);
-      showToast('Settings updated');
+      try {
+        const res = await fetch('/api/admin/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          credentials: 'include',
+          body: JSON.stringify({ ...publicSettings, notificationEmail: notifEmail }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(body.error || 'Failed to save settings');
+          return;
+        }
+        setSettings((prev: any) => ({ ...prev, ...publicSettings }));
+        setNotificationEmail(notifEmail);
+        showToast('Settings updated');
+      } catch {
+        showToast('Network error while saving settings');
+      }
     },
     [token, showToast]
   );

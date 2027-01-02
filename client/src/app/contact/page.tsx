@@ -29,7 +29,7 @@ export default function ContactPage() {
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [company, setCompany] = useState('');
-  const [serviceInterest, setServiceInterest] = useState('Complete Full-Stack Website');
+  const [serviceInterest, setServiceInterest] = useState('Business Website');
   const [message, setMessage] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -295,7 +295,11 @@ export default function ContactPage() {
                       <Select value={serviceInterest} onChange={(e) => setServiceInterest(e.target.value)}>
                         {(services || []).map((svc: any) => (
                           <option key={svc.id} value={svc.title}>
-                            {svc.title} — Starting from ${svc.price} (BDT {formatBDT(svc.price)})
+                            {svc.customQuote || (!svc.price && !svc.priceMax)
+                              ? `${svc.title} — Custom Quotation`
+                              : svc.priceMax && svc.priceMax > svc.price
+                                ? `${svc.title} — $${svc.price}–$${svc.priceMax} (BDT ${formatBDT(svc.price)}–${formatBDT(svc.priceMax)})`
+                                : `${svc.title} — Starting from $${svc.price} (BDT ${formatBDT(svc.price)})`}
                           </option>
                         ))}
                         <option value="Custom Project Scope">Custom Project Scope</option>

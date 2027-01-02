@@ -6,12 +6,12 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquareCode, Send, X, Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { formatBDT } from '@/lib/utils';
+import { formatBDT, getServicePriceRange } from '@/lib/utils';
 import { Button } from './ui/button';
 import { Input } from './ui/primitives';
 
 const QUICK_PROMPTS = [
-  'What fits a $1,000 budget?',
+  'Compare your 3 packages',
   'How does Cash on Delivery work?',
   'Tell me about GreenLoop & StudioSpace',
   'How fast can you launch?',
@@ -128,19 +128,28 @@ export function ChatConversation({ fullPage = false, onClose }: { fullPage?: boo
             <div>{m.role === 'user' ? m.text : renderBold(m.text)}</div>
             {m.recommendedServices?.length > 0 && (
               <div className="mt-2.5 space-y-2">
-                {m.recommendedServices.map((svc: any) => (
-                  <div key={svc.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
-                    <div>
-                      <strong className="block text-xs text-slate-900">{svc.title}</strong>
-                      <span className="font-mono text-[11px] font-semibold text-[#038568]">
-                        ${svc.price} &bull; BDT {formatBDT(svc.price)}
-                      </span>
+                {m.recommendedServices.map((svc: any) => {
+                  const range = getServicePriceRange(svc);
+                  return (
+                    <div key={svc.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
+                      <div>
+                        <strong className="block text-xs text-slate-900">{svc.title}</strong>
+                        <span className="font-mono text-[11px] font-semibold text-[#038568]">
+                          {range.isCustom ? 'Custom Quotation' : `${range.usdRange} • BDT ${range.bdtRange}`}
+                        </span>
+                      </div>
+                      {range.isCustom ? (
+                        <Button asChild size="sm" variant="secondary" className="h-8 px-2.5 text-xs">
+                          <Link href="/contact" onClick={onClose}>Quote</Link>
+                        </Button>
+                      ) : (
+                        <Button size="sm" className="h-8 px-2.5 text-xs" onClick={() => addToCart(svc, true)}>
+                          <Plus className="h-3 w-3" /> Cart
+                        </Button>
+                      )}
                     </div>
-                    <Button size="sm" className="h-8 px-2.5 text-xs" onClick={() => addToCart(svc, true)}>
-                      <Plus className="h-3 w-3" /> Cart
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
             {m.quickActions?.length > 0 && (

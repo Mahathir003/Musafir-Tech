@@ -256,20 +256,25 @@ export default function HomePage() {
                       : 'shadow-[0_8px_28px_rgba(15,23,42,0.04)]'
                   }`}
                 >
-                  {svc.popular && (
-                    <Badge variant="accent" className="bg-brand-gradient absolute right-5 top-5 border-transparent text-white shadow-sm">
-                      Popular
+                  {(svc.badge || svc.popular) && (
+                    <Badge
+                      variant={svc.popular ? 'accent' : 'muted'}
+                      className={`mb-3 w-fit text-[10px] ${
+                        svc.popular ? 'bg-brand-gradient border-transparent text-white shadow-sm' : ''
+                      }`}
+                    >
+                      {svc.badge || 'Most Popular'}
                     </Badge>
                   )}
-                  <span className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#038568]">
+                  <span className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#038568]">
                     {svc.category}
                   </span>
-                  <h3 className="font-display text-xl font-bold text-slate-900">{svc.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{svc.summary}</p>
+                  <h3 className="font-display text-2xl font-bold text-slate-900">{svc.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{svc.summary}</p>
                   <div className="my-6 border-y border-slate-200 py-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                        Starting from
+                        {range.isCustom ? 'Pricing' : 'Starting at'}
                       </span>
                       <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
                         {svc.deliveryDays}
@@ -279,28 +284,42 @@ export default function HomePage() {
                       {range.usdRange}
                     </div>
                     <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#04B28F]/25 bg-[#04B28F]/[0.07] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#038568]">
-                      <span className="rounded bg-white/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#038568]">
-                        BDT
-                      </span>
-                      <span>{range.bdtRange}</span>
+                      {range.isCustom ? (
+                        <span>{range.bdtRange}</span>
+                      ) : (
+                        <>
+                          <span className="rounded bg-white/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#038568]">
+                            BDT
+                          </span>
+                          <span>≈ {range.bdtRange}</span>
+                        </>
+                      )}
                     </div>
                   </div>
                   <ul className="mb-7 flex-1 space-y-2.5">
-                    {(svc.features || []).slice(0, 5).map((f: string) => (
+                    {(svc.features || []).map((f: string) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-slate-700">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#11B76F]" />
                         <span>{f}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="flex gap-2.5">
-                    <Button className="flex-1" onClick={() => addToCart(svc, true)}>
-                      <ShoppingBag className="h-4 w-4" /> Add to Cart
+                  {range.isCustom ? (
+                    <Button asChild className="w-full">
+                      <Link href="/contact">
+                        Request Custom Quote <ArrowRight className="h-4 w-4" />
+                      </Link>
                     </Button>
-                    <Button asChild variant="secondary">
-                      <Link href="/contact">Inquire</Link>
-                    </Button>
-                  </div>
+                  ) : (
+                    <div className="flex gap-2.5">
+                      <Button className="flex-1" onClick={() => addToCart(svc, true)}>
+                        <ShoppingBag className="h-4 w-4" /> Add to Cart
+                      </Button>
+                      <Button asChild variant="secondary">
+                        <Link href="/contact">Inquire</Link>
+                      </Button>
+                    </div>
+                  )}
                 </Card>
               </Reveal>
               );

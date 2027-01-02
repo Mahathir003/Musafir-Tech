@@ -524,8 +524,8 @@ export default function AdminPage() {
                     No orders or inquiries loaded yet. New submissions appear here automatically when MongoDB is connected.
                   </Card>
                 ) : (
-                  orders.map((o: any) => (
-                    <Card key={o.id} className="p-5">
+                  orders.map((o: any, idx: number) => (
+                    <Card key={o.id || o._id || idx} className="p-5">
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -573,8 +573,8 @@ export default function AdminPage() {
                 {emailLogs.length === 0 ? (
                   <Card className="p-10 text-center text-sm text-[#94A3B8]">No email logs recorded yet.</Card>
                 ) : (
-                  emailLogs.map((l: any) => (
-                    <Card key={l.id} className="space-y-2 p-5">
+                  emailLogs.map((l: any, idx: number) => (
+                    <Card key={l.id || l._id || idx} className="space-y-2 p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <strong className="font-display text-sm text-white">{l.subject}</strong>
                         <Badge variant="success">{l.status || 'logged'} ({l.deliveryMode})</Badge>
@@ -883,10 +883,16 @@ export default function AdminPage() {
                       onChange={(e) => setDraft({ ...draft, features: e.target.value })}
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-sm text-white">
-                    <input type="checkbox" checked={Boolean(draft.popular)} onChange={(e) => setDraft({ ...draft, popular: e.target.checked })} />
-                    Mark as Popular / Recommended
-                  </label>
+                  <div className="flex flex-wrap gap-5">
+                    <label className="flex items-center gap-2 text-sm text-white">
+                      <input type="checkbox" checked={Boolean(draft.popular)} onChange={(e) => setDraft({ ...draft, popular: e.target.checked })} />
+                      Mark as Popular / Recommended
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-white">
+                      <input type="checkbox" checked={Boolean(draft.customQuote)} onChange={(e) => setDraft({ ...draft, customQuote: e.target.checked })} />
+                      Custom Quotation (hide fixed price)
+                    </label>
+                  </div>
                 </div>
               )}
 

@@ -17,9 +17,14 @@ export function formatUSD(usd: number): string {
 
 /**
  * Computes a clean Starting From min–max price range for service cards.
- * Uses explicit `priceMax` when configured in CMS/seed, otherwise derives a neat rounded estimate.
+ * Supports exact BDT ranges (`bdtMin`/`bdtMax`) and `customQuote` packages.
  */
-export function getServicePriceRange(svc: { price?: number; priceMax?: number }): {
+export function getServicePriceRange(svc: {
+  price?: number;
+  priceMax?: number;
+  customQuote?: boolean;
+}): {
+  isCustom: boolean;
   min: number;
   max: number;
   usdRange: string;
@@ -27,13 +32,26 @@ export function getServicePriceRange(svc: { price?: number; priceMax?: number })
 } {
   const min = Math.round(Number(svc?.price) || 0);
   const explicitMax = Math.round(Number(svc?.priceMax) || 0);
+
+  if (svc?.customQuote || (min === 0 && explicitMax === 0)) {
+    return {
+      isCustom: true,
+      min: 0,
+      max: 0,
+      usdRange: 'Custom Quotation',
+      bdtRange: 'Based on scope & requirements',
+    };
+  }
+
   let max = explicitMax;
   if (!(max > min)) {
     const step = min >= 500 ? 50 : 20;
     const rounded = Math.ceil((min * 1.5) / step) * step;
     max = rounded > min ? rounded : min + step;
   }
+
   return {
+    isCustom: false,
     min,
     max,
     usdRange: `${formatUSD(min)} – ${formatUSD(max)}`,
